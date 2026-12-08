@@ -2,61 +2,93 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Descargar MP3</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Descargar de YouTube</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
 <div class="container">
-    <h1>Descargar MP3 de YouTube</h1>
+    <h1>Descargar de YouTube</h1>
 
-    <form method="POST" id="form">
+    <form id="form">
         <input type="text" name="url" placeholder="Introduce la URL de YouTube" required>
+        <div class="formats">
+            <label><input type="radio" name="format" value="mp3" checked> MP3 (audio)</label>
+            <label><input type="radio" name="format" value="mp4"> MP4 (vídeo)</label>
+        </div>
         <button type="submit" id="btn">Descargar</button>
     </form>
 
-    <p class="error" id="error">{{ error or "" }}</p>
+    <div class="progress" id="progress" hidden>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <p class="status" id="status"></p>
+    </div>
+
+    <p class="error" id="error"></p>
 </div>
 
 <script>
 const form = document.getElementById("form");
 const btn = document.getElementById("btn");
 const errorEl = document.getElementById("error");
+const progressEl = document.getElementById("progress");
+const fillEl = document.getElementById("fill");
+const statusEl = document.getElementById("status");
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function showProgress(job) {
+    const title = job.title ? `«${job.title}» — ` : "";
+    let text;
+    if (job.status === "queued") text = "En cola...";
+    else if (job.status === "downloading") text = job.progress != null ? `Descargando ${job.progress}%` : "Descargando...";
+    else if (job.status === "processing") text = "Convirtiendo...";
+    else text = "Listo";
+    statusEl.textContent = title + text;
+    const pct = job.status === "processing" || job.status === "done" ? 100 : (job.progress || 0);
+    fillEl.style.width = pct + "%";
+    fillEl.classList.toggle("busy", job.status === "processing" || job.status === "queued");
+}
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
     errorEl.textContent = "";
     btn.disabled = true;
-    const label = btn.textContent;
-    btn.textContent = "Descargando...";
+    progressEl.hidden = false;
+    showProgress({status: "queued"});
+
     try {
-        const res = await fetch("/", {
-            method: "POST",
-            headers: {"X-Requested-With": "fetch"},
-            body: new FormData(form),
-        });
-        if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
-            errorEl.textContent = data.error || "Ocurrió un error inesperado.";
-            return;
+        const res = await fetch("/start", {method: "POST", body: new FormData(form)});
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Ocurrió un error inesperado.");
+
+        // Sin límite de duración: se consulta el estado hasta que termine
+        let failures = 0;
+        while (true) {
+            await sleep(1000);
+            let job;
+            try {
+                const r = await fetch(`/status/${data.id}`);
+                job = await r.json();
+                if (!r.ok) throw new Error(job.error || "Descarga no encontrada.");
+                failures = 0;
+            } catch (err) {
+                if (++failures > 10) throw err;
+                continue;
+            }
+            if (job.status === "error") throw new Error(job.error);
+            showProgress(job);
+            if (job.status === "done") break;
         }
-        const disposition = res.headers.get("Content-Disposition") || "";
-        const star = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
-        const plain = /filename="?([^";]+)"?/i.exec(disposition);
-        const filename = star ? decodeURIComponent(star[1]) : (plain ? plain[1] : "audio.mp3");
-        const url = URL.createObjectURL(await res.blob());
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+
+        // Descarga nativa del navegador: no carga el archivo entero en memoria
+        window.location.href = `/download/${data.id}`;
     } catch (err) {
-        errorEl.textContent = "No se pudo conectar con el servidor.";
+        progressEl.hidden = true;
+        errorEl.textContent = err.message || "No se pudo conectar con el servidor.";
     } finally {
         btn.disabled = false;
-        btn.textContent = label;
     }
 });
 </script>
