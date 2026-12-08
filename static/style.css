@@ -32,3 +32,48 @@ button:hover {
     color: #c0392b;
     margin-top: 12px;
 }
+
+.formats {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+.formats input {
+    width: auto;
+    margin: 0 4px 0 0;
+    padding: 0;
+}
+button:disabled {
+    background: #8aa9d6;
+    cursor: default;
+}
+
+.progress {
+    margin-top: 16px;
+}
+.bar {
+    height: 8px;
+    background: #e3e3e3;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.fill {
+    height: 100%;
+    width: 0;
+    background: #0066ff;
+    transition: width 0.3s;
+}
+.fill.busy {
+    animation: pulse 1s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+    from { opacity: 1; }
+    to { opacity: 0.4; }
+}
+.status {
+    font-size: 14px;
+    color: #555;
+    margin-top: 8px;
+    word-break: break-word;
+}
