@@ -11,6 +11,12 @@ pip install -r requirements.txt
 python app.py
 ```
 
+### Arrancar en segundo plano (Windows)
+
+En lugar de `python app.py`, haz doble clic en **`Iniciar servidor.vbs`**: arranca el servidor con el entorno virtual, sin ventana de consola, y avisa cuando está listo. **`Detener servidor.vbs`** lo para. La salida del servidor se guarda en `server.log`.
+
+Para que arranque solo al iniciar Windows, crea un acceso directo a `Iniciar servidor.vbs` en la carpeta de inicio (`Win + R` → `shell:startup`).
+
 Abre http://localhost:5000, pega la URL del video, elige **MP3** o **MP4** y pulsa **Descargar**.
 
 FFmpeg se detecta automáticamente (el del sistema o el incluido en `imageio-ffmpeg`).
