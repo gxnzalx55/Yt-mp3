@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Servidor - YouTube Downloader</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; color: #222; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; margin: 8px 0; }
+    button { padding: 8px 18px; background: #0066ff; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    .msg { font-size: 13px; margin-top: 10px; }
+    .hint { font-size: 13px; color: #555; }
+  </style>
+</head>
+<body>
+  <h2>Servidor de descargas</h2>
+  <p class="hint">URL donde corre la app Flask (por ejemplo <code>http://localhost:5000</code> o tu URL de Render).</p>
+  <input id="server" type="url" placeholder="http://localhost:5000">
+  <button id="save">Guardar</button>
+  <p id="msg" class="msg"></p>
+  <script src="config.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
