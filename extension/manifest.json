@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Downloader (MP3 / MP4)",
+  "version": "1.0.0",
+  "description": "Descarga el audio o el vídeo de la pestaña de YouTube actual usando tu servidor YT-MP3.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Descargar MP3 / MP4"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "permissions": ["activeTab", "downloads", "storage"],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://*.onrender.com/*"
+  ],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
+}

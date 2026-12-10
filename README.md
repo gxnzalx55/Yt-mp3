@@ -23,3 +23,13 @@ La descarga se procesa en segundo plano y la página muestra el progreso, así q
 - Los directos en curso no se pueden descargar.
 - Variables de entorno opcionales: `MAX_CONCURRENT_DOWNLOADS` (por defecto 2) y `JOB_TTL` en segundos (por defecto 7200), que es el tiempo tras el que se borran las descargas no recogidas.
 - En producción debe ejecutarse con **un solo worker** de gunicorn (con varios hilos), porque el estado de las descargas está en memoria: ver `render.yaml`.
+
+## Extensión de Chrome
+
+La carpeta `extension/` contiene una extensión (Manifest V3) que descarga el audio o el vídeo de la pestaña de YouTube abierta. Usa este mismo servidor: la extensión no descarga nada por sí sola, solo llama a `/start`, `/status` y `/download`.
+
+1. Arranca el servidor (`python app.py`) o usa tu despliegue en Render.
+2. En Chrome abre `chrome://extensions`, activa el **Modo de desarrollador** y pulsa **Cargar descomprimida** eligiendo la carpeta `extension/`.
+3. Abre un vídeo de YouTube, pulsa el icono de la extensión y elige **Audio MP3** o **Vídeo MP4**.
+
+Por defecto usa `http://localhost:5000`. Para cambiarlo, pulsa **Servidor** en el popup (o en las opciones de la extensión) e introduce la URL, por ejemplo la de Render. La descarga sigue en segundo plano aunque cierres el popup; el progreso aparece en el icono y el archivo se guarda en la carpeta de descargas de Chrome al terminar.
