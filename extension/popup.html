@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>YouTube Downloader</h1>
+
+  <div id="video">
+    <p id="title" class="title"></p>
+    <div class="buttons">
+      <button data-format="mp3">Audio MP3</button>
+      <button data-format="mp4">Vídeo MP4</button>
+    </div>
+  </div>
+  <p id="not-youtube" class="hint" hidden>Abre un vídeo de YouTube para descargarlo.</p>
+  <p id="error" class="error" hidden></p>
+
+  <ul id="jobs"></ul>
+  <div class="footer">
+    <a href="#" id="clear" hidden>Limpiar terminadas</a>
+    <a href="#" id="options">Servidor</a>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
